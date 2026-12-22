@@ -1,0 +1,739 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-charcoal: #181818;
+  --color-obsidian: #07070B;
+  --color-surface: #0D0E16;
+  --color-orange: #FF7138;
+  --color-cyan: #22D3EE;
+  --color-cream: #F5F0E8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #07070B;
+    color: #F5F0E8;
+    transition: background-color 0.45s ease, color 0.35s ease;
+  }
+
+  html[data-theme="dark"] {
+    background-color: #020205;
+    color: #F5F0E8;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes kenBurnsZoom {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 14s linear infinite;
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 26s linear infinite;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsZoom 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-marquee-slow,
+  .animate-ken-burns {
+    animation: none;
+  }
+}
+
+/* ---------- Live Multi-Agent Page Assembly Layer ---------- */
+.rp-stage-active [data-b]:not(.rp-on) {
+  opacity: 0;
+}
+
+[data-b].rp-on {
+  opacity: 1;
+  transition: opacity 0.24s ease;
+}
+
+.rp-ch {
+  opacity: 0;
+  display: inline !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  margin: 0 !important;
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+.rp-ch.rp-v {
+  opacity: 1;
+}
+
+.rp-scan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 113, 56, 0.85), rgba(245, 240, 232, 0.9), transparent);
+  box-shadow: 0 0 18px 2px rgba(255, 113, 56, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 96;
+  will-change: transform, opacity;
+}
+
+.rp-wire {
+  --wire-color: #ff7138;
+  position: absolute;
+  border: 1px solid var(--wire-color);
+  background: color-mix(in srgb, var(--wire-color) 6%, transparent);
+  transition: opacity 0.16s ease, background-color 0.16s ease;
+  pointer-events: none;
+}
+
+.rp-wire.rp-edit {
+  background: color-mix(in srgb, var(--wire-color) 11%, transparent);
+  border-color: var(--wire-color);
+}
+
+.rp-wire.rp-out {
+  opacity: 0;
+}
+
+.rp-wire u {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #ffffff;
+  border: 1px solid var(--wire-color);
+  text-decoration: none;
+}
+
+.rp-wire.rp-edit u {
+  border-color: var(--wire-color);
+}
+
+.rp-wire u:nth-child(1) {
+  left: -3px;
+  top: -3px;
+}
+
+.rp-wire u:nth-child(2) {
+  right: -3px;
+  top: -3px;
+}
+
+.rp-wire u:nth-child(3) {
+  left: -3px;
+  bottom: -3px;
+}
+
+.rp-wire u:nth-child(4) {
+  right: -3px;
+  bottom: -3px;
+}
+
+.rp-wire em {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 5px);
+  transform: translateX(-50%);
+  background: var(--wire-color);
+  color: #181818;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+  font-style: normal;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.rp-wire.rp-edit em {
+  background: var(--wire-color);
+  color: #181818;
+}
+
+.rp-wire.rp-sm em {
+  display: none;
+}
+
+.rp-agent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.45s ease;
+}
+
+.rp-agent svg {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.rp-agent .rp-arrow {
+  left: -2px;
+  top: -1px;
+  width: 17px;
+  height: 22px;
+}
+
+.rp-agent .rp-cross,
+.rp-agent .rp-ibeam {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  display: none;
+}
+
+.rp-agent[data-mode='cross'] .rp-arrow,
+.rp-agent[data-mode='ibeam'] .rp-arrow {
+  display: none;
+}
+
+.rp-agent[data-mode='cross'] .rp-cross {
+  display: block;
+}
+
+.rp-agent[data-mode='ibeam'] .rp-ibeam {
+  display: block;
+}
+
+.rp-agent label {
+  position: absolute;
+  left: 13px;
+  top: 17px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 7px 3px;
+  border-radius: 3px 9px 9px 9px;
+  color: #111111;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.rp-agent[data-mode='cross'] label,
+.rp-agent[data-mode='ibeam'] label {
+  left: 10px;
+  top: 10px;
+}
+
+.rp-agent .rp-ring {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.rp-agent.rp-click .rp-ring {
+  animation: rpClick 0.38s ease-out;
+}
+
+@keyframes rpClick {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+/* ---------- Custom Reference Figma-Tool Mouse Cursor ---------- */
+html.cb-custom-cursor.cb-cursor-visible,
+html.cb-custom-cursor.cb-cursor-visible * {
+  cursor: none !important;
+}
+
+.cb-cursor-pointer,
+.cb-cursor-follower {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.cb-cursor-inner,
+.cb-cursor-follower-inner {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform, rotate;
+}
+
+.cb-cursor-pointer svg {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-cursor-pointer[data-light-surface='true'] svg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+.cb-cursor-arrow {
+  left: -2px;
+  top: -1px;
+  width: 17px;
+  height: 22px;
+}
+
+.cb-cursor-cross,
+.cb-cursor-ibeam {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  display: none;
+}
+
+.cb-cursor-pointer[data-mode='cross'] .cb-cursor-arrow,
+.cb-cursor-pointer[data-mode='ibeam'] .cb-cursor-arrow {
+  display: none;
+}
+
+.cb-cursor-pointer[data-mode='cross'] .cb-cursor-cross {
+  display: block;
+}
+
+.cb-cursor-pointer[data-mode='ibeam'] .cb-cursor-ibeam {
+  display: block;
+}
+
+.cb-cursor-pointer[data-kind='nav'] .cb-cursor-arrow,
+.cb-cursor-pointer[data-kind='link'] .cb-cursor-arrow,
+.cb-cursor-pointer[data-kind='button'] .cb-cursor-arrow {
+  transform: scale(1.18);
+}
+
+.cb-cursor-pointer[data-kind='service'] .cb-cursor-arrow,
+.cb-cursor-pointer[data-kind='clickable'] .cb-cursor-arrow {
+  transform: scale(1.12);
+}
+
+.cb-cursor-pointer[data-kind='project'] .cb-cursor-cross {
+  transform: scale(1.22) rotate(45deg);
+}
+
+.cb-cursor-pointer[data-kind='image'] .cb-cursor-cross {
+  transform: scale(1.16);
+}
+
+/* Figma Frame Corner Inspection Brackets (Project, Service, Image, Clickable Cards) */
+.cb-cursor-brackets {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-cursor-brackets i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: currentColor;
+  border-style: solid;
+  border-width: 0;
+  font-style: normal;
+}
+
+.cb-cursor-brackets i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.cb-cursor-brackets i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.cb-cursor-brackets i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.cb-cursor-brackets i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.cb-cursor-pointer[data-kind='project'] .cb-cursor-brackets,
+.cb-cursor-pointer[data-kind='image'] .cb-cursor-brackets {
+  opacity: 0.92;
+  transform: scale(1.06);
+}
+
+.cb-cursor-pointer[data-kind='service'] .cb-cursor-brackets,
+.cb-cursor-pointer[data-kind='clickable'] .cb-cursor-brackets {
+  opacity: 0.72;
+  transform: scale(0.95);
+}
+
+.cb-cursor-badge {
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  padding: 4px 8px 3.5px;
+  border-radius: 3px 9px 9px 9px;
+  background: #ff7138;
+  color: #07070b;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+  transition:
+    opacity 0.18s ease,
+    left 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    top 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-cursor-follower[data-mode='cross'] .cb-cursor-badge,
+.cb-cursor-follower[data-mode='ibeam'] .cb-cursor-badge {
+  left: 13px;
+  top: 13px;
+}
+
+.cb-cursor-follower[data-kind='button'] .cb-cursor-badge,
+.cb-cursor-follower[data-kind='nav'] .cb-cursor-badge {
+  transform: translate(2px, 2px);
+}
+
+.cb-cursor-ring {
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.cb-cursor-pointer.cb-click .cb-cursor-ring {
+  animation: rpClick 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-cursor-arrow path {
+  transition: fill 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-cursor-aura {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px dashed currentColor;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.26s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.26s ease,
+    border-style 0.2s ease,
+    background-color 0.24s ease;
+}
+
+/* Section-tailored Figma tool framing when navigating background/cards */
+.cb-cursor-pointer[data-section='hero'][data-kind='background'] .cb-cursor-aura,
+.cb-cursor-pointer[data-section='menu'][data-kind='background'] .cb-cursor-aura {
+  opacity: 0.56;
+  transform: scale(1);
+  animation: cbOrbitSpin 8s linear infinite;
+}
+
+.cb-cursor-pointer[data-section='about'][data-kind='background'] .cb-cursor-aura {
+  opacity: 0.5;
+  border-radius: 4px;
+  border-style: solid;
+  transform: scale(0.95) rotate(45deg);
+}
+
+.cb-cursor-pointer[data-section='services'][data-kind='background'] .cb-cursor-aura {
+  opacity: 0.55;
+  border-radius: 3px;
+  border-style: dashed;
+  transform: scale(1.04);
+}
+
+.cb-cursor-pointer[data-kind='nav'] .cb-cursor-aura,
+.cb-cursor-pointer[data-kind='button'] .cb-cursor-aura,
+.cb-cursor-pointer[data-kind='link'] .cb-cursor-aura {
+  opacity: 0.72;
+  border-style: solid;
+  transform: scale(1.22);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.cb-cursor-pointer[data-kind='project'] .cb-cursor-aura,
+.cb-cursor-pointer[data-kind='image'] .cb-cursor-aura {
+  opacity: 0.52;
+  border-radius: 4px;
+  border-style: solid;
+  transform: scale(1.18);
+}
+
+.cb-cursor-pointer[data-kind='service'] .cb-cursor-aura,
+.cb-cursor-pointer[data-kind='clickable'] .cb-cursor-aura {
+  opacity: 0.58;
+  border-radius: 6px;
+  border-style: solid;
+  transform: scale(1.12) rotate(45deg);
+}
+
+.cb-cursor-pointer[data-section='testimonials'][data-kind='background'] .cb-cursor-aura {
+  opacity: 0.52;
+  border-style: dotted;
+  transform: scale(1.05);
+}
+
+.cb-cursor-pointer[data-section='skills'][data-kind='background'] .cb-cursor-aura {
+  opacity: 0.6;
+  border-radius: 6px;
+  border-style: solid;
+  transform: scale(1.06) rotate(12deg);
+}
+
+.cb-cursor-pointer[data-section='contact'][data-kind='background'] .cb-cursor-aura,
+.cb-cursor-pointer[data-section='contact'][data-kind='input'] .cb-cursor-aura,
+.cb-cursor-pointer[data-kind='input'] .cb-cursor-aura {
+  opacity: 0.58;
+  border-style: solid;
+  transform: scale(0.92);
+}
+
+.cb-cursor-pointer[data-section='admin'][data-kind='background'] .cb-cursor-aura,
+.cb-cursor-pointer[data-section='auth'][data-kind='background'] .cb-cursor-aura {
+  opacity: 0.42;
+  border-radius: 4px;
+  border-style: dashed;
+  transform: scale(0.95);
+}
+
+.cb-cursor-pointer[data-transitioning='true'] .cb-cursor-aura {
+  opacity: 0.72 !important;
+  transform: scale(1.28) !important;
+}
+
+.cb-cursor-pointer[data-torch='true'] .cb-cursor-aura {
+  opacity: 0.78 !important;
+  border-style: solid;
+  border-color: #FFE082;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.32) 0%, rgba(255, 113, 56, 0.12) 60%, transparent 100%);
+  box-shadow: 0 0 20px rgba(255, 224, 130, 0.55);
+  transform: scale(1.18);
+}
+
+.cb-cursor-pointer.cb-section-shift .cb-cursor-ring {
+  animation: cbSectionShift 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cbOrbitSpin {
+  from {
+    transform: scale(0.88) rotate(0deg);
+  }
+  to {
+    transform: scale(0.88) rotate(360deg);
+  }
+}
+
+@keyframes cbSectionShift {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+/* ---------- Premium Interactive Cursor Trail & Magnetic States ---------- */
+.cb-cursor-trail-dot {
+  position: fixed;
+  left: -4.5px;
+  top: -4.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cb-cursor-pointer[data-magnetic-hover='true'] .cb-cursor-arrow {
+  transform: scale(1.22);
+}
+
+.cb-cursor-pointer[data-magnetic-hover='true'] .cb-cursor-aura {
+  opacity: 0.7;
+  border-style: solid;
+  transform: scale(1.28);
+}
+
+/* ---------- Button Click Ripple & Animated Sheen ---------- */
+[data-ripple='true'] {
+  position: relative;
+  overflow: hidden;
+}
+
+.cb-btn-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
+  transform: translate(-50%, -50%) scale(0);
+  animation: cbBtnRipple 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 15;
+}
+
+@keyframes cbBtnRipple {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ---------- 3D Card Tilt & Specular Sheen ---------- */
+[data-tilt='true'] {
+  transform-style: preserve-3d;
+  will-change: transform;
+  --mx: 50%;
+  --my: 50%;
+  --tilt-sheen: 0;
+}
+
+[data-tilt='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.08),
+    rgba(34, 211, 238, 0.04) 35%,
+    transparent 70%
+  );
+  opacity: var(--tilt-sheen);
+  transition: opacity 0.32s ease;
+  z-index: 2;
+}
+
+/* ---------- Scroll Progress Hairline ---------- */
+.cb-scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 98;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #FF7138 0%, #FFB02E 45%, #22D3EE 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-cursor-root,
+  .cb-cursor-trail-dot,
+  .cb-btn-ripple,
+  [data-tilt='true']::after {
+    display: none !important;
+  }
+}
+

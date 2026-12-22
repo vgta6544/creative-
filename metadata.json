@@ -1,0 +1,6 @@
+{
+  "name": "Creative Boost",
+  "description": "Creative Boost — Digital Engineering, Web Design & Graphic Identity Studio with Integrated Firebase Admin CMS",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
